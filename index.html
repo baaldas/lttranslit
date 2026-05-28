@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="lt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lietuviškas translitas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Sora:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #f5f3ee;
+    --surface: #ffffff;
+    --surface2: #eeece7;
+    --border: #d8d4cc;
+    --border2: #c4bfb5;
+    --text: #1a1814;
+    --text2: #5a5650;
+    --text3: #9a958e;
+    --accent: #2d6a3f;
+    --accent-bg: #eaf3ee;
+    --accent-border: #9fcaaf;
+    --mono: 'IBM Plex Mono', monospace;
+    --sans: 'Sora', sans-serif;
+    --radius: 8px;
+    --radius-lg: 12px;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #141210;
+      --surface: #1e1c19;
+      --surface2: #252320;
+      --border: #333028;
+      --border2: #3f3c34;
+      --text: #f0ede8;
+      --text2: #9a9590;
+      --text3: #5a5650;
+      --accent: #5aad73;
+      --accent-bg: #1a2e20;
+      --accent-border: #2d5a3a;
+    }
+  }
+
+  body {
+    font-family: var(--sans);
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 2rem 1rem;
+    line-height: 1.6;
+  }
+
+  .container {
+    max-width: 780px;
+    margin: 0 auto;
+  }
+
+  header {
+    margin-bottom: 2rem;
+  }
+
+  h1 {
+    font-size: 26px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    color: var(--text);
+    margin-bottom: 4px;
+  }
+
+  .sub {
+    font-size: 14px;
+    color: var(--text2);
+  }
+
+  /* Character map bar */
+  .charmap-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 12px 14px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    margin-bottom: 20px;
+    align-items: center;
+  }
+
+  .cm-item {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 13px;
+  }
+
+  .cm-lt {
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--text);
+    font-family: var(--sans);
+  }
+
+  .cm-arr {
+    color: var(--text3);
+    font-size: 11px;
+  }
+
+  .cm-lat {
+    font-family: var(--mono);
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--accent);
+    background: var(--accent-bg);
+    border: 1px solid var(--accent-border);
+    border-radius: 4px;
+    padding: 1px 6px;
+  }
+
+  .cm-sep {
+    color: var(--border2);
+    font-size: 16px;
+    line-height: 1;
+  }
+
+  /* Tabs */
+  .tabs {
+    display: flex;
+    gap: 4px;
+    margin-bottom: 16px;
+  }
+
+  .tab {
+    padding: 7px 16px;
+    font-size: 13px;
+    font-family: var(--sans);
+    font-weight: 500;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    cursor: pointer;
+    background: var(--surface);
+    color: var(--text2);
+    transition: all .15s;
+  }
+
+  .tab:hover { background: var(--surface2); color: var(--text); }
+  .tab.active {
+    background: var(--surface2);
+    color: var(--text);
+    border-color: var(--border2);
+  }
+
+  /* Direction bar */
+  .direction-bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 12px;
+    flex-wrap: wrap;
+  }
+
+  .dir-btn {
+    padding: 6px 14px;
+    font-size: 13px;
+    font-family: var(--sans);
+    font-weight: 500;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    cursor: pointer;
+    background: var(--surface);
+    color: var(--text2);
+    transition: all .15s;
+  }
+
+  .dir-btn:hover { background: var(--surface2); color: var(--text); }
+  .dir-btn.sel {
+    background: var(--surface2);
+    color: var(--text);
+    border-color: var(--border2);
+  }
+
+  .swap-btn {
+    padding: 5px 10px;
+    font-size: 17px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    cursor: pointer;
+    background: var(--surface);
+    color: var(--text2);
+    line-height: 1;
+    transition: all .15s;
+  }
+
+  .swap-btn:hover { background: var(--surface2); color: var(--text); }
+
+  /* Editors */
+  .editors {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+    margin-bottom: 12px;
+  }
+
+  @media (max-width: 560px) {
+    .editors { grid-template-columns: 1fr; }
+  }
+
+  .editor-box {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .editor-label {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text3);
+    letter-spacing: .07em;
+    text-transform: uppercase;
+  }
+
+  textarea {
+    width: 100%;
+    height: 160px;
+    padding: 12px 14px;
+    font-size: 15px;
+    font-family: var(--sans);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    background: var(--surface);
+    color: var(--text);
+    resize: vertical;
+    line-height: 1.65;
+    transition: border-color .15s;
+    outline: none;
+  }
+
+  textarea:focus { border-color: var(--border2); }
+  textarea[readonly] { background: var(--surface2); }
+
+  /* Buttons */
+  .btn-row {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 4px;
+  }
+
+  .btn {
+    padding: 7px 16px;
+    font-size: 13px;
+    font-family: var(--sans);
+    font-weight: 500;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    cursor: pointer;
+    background: var(--surface);
+    color: var(--text2);
+    transition: all .15s;
+  }
+
+  .btn:hover { background: var(--surface2); color: var(--text); }
+
+  .btn.primary {
+    border-color: var(--accent-border);
+    color: var(--accent);
+    background: var(--accent-bg);
+  }
+
+  .btn.primary:hover { filter: brightness(0.95); }
+
+  .copy-notice {
+    font-size: 12px;
+    color: var(--accent);
+    display: none;
+    margin-top: 6px;
+  }
+
+  /* Virtual keyboard */
+  .kbd-label {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text3);
+    letter-spacing: .07em;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+  }
+
+  .kbd-rows {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+
+  .kbd-row {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .key {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-width: 46px;
+    height: 48px;
+    padding: 0 8px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    cursor: pointer;
+    background: var(--surface);
+    color: var(--text);
+    font-size: 16px;
+    font-family: var(--sans);
+    transition: all .1s;
+    user-select: none;
+  }
+
+  .key:hover { background: var(--surface2); border-color: var(--border2); }
+  .key:active { transform: scale(.95); }
+
+  .key .latin {
+    font-size: 9px;
+    font-family: var(--mono);
+    color: var(--accent);
+    margin-top: 1px;
+    font-weight: 500;
+  }
+
+  .key.special {
+    min-width: 72px;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--text2);
+  }
+
+  .notice {
+    font-size: 12px;
+    color: var(--text3);
+    margin-top: 14px;
+    line-height: 1.6;
+  }
+
+  footer {
+    margin-top: 3rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--border);
+    font-size: 12px;
+    color: var(--text3);
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <header>
+    <h1>Lietuviškas translitas</h1>
+    <p class="sub">Convert Lithuanian text with diacritics ↔ Latin equivalents</p>
+  </header>
+
+  <div class="charmap-bar">
+    <div class="cm-item"><span class="cm-lt">ą</span><span class="cm-arr">→</span><span class="cm-lat">aq</span></div>
+    <span class="cm-sep">·</span>
+    <div class="cm-item"><span class="cm-lt">č</span><span class="cm-arr">→</span><span class="cm-lat">cx</span></div>
+    <span class="cm-sep">·</span>
+    <div class="cm-item"><span class="cm-lt">ę</span><span class="cm-arr">→</span><span class="cm-lat">eq</span></div>
+    <span class="cm-sep">·</span>
+    <div class="cm-item"><span class="cm-lt">ė</span><span class="cm-arr">→</span><span class="cm-lat">ex</span></div>
+    <span class="cm-sep">·</span>
+    <div class="cm-item"><span class="cm-lt">į</span><span class="cm-arr">→</span><span class="cm-lat">iq</span></div>
+    <span class="cm-sep">·</span>
+    <div class="cm-item"><span class="cm-lt">š</span><span class="cm-arr">→</span><span class="cm-lat">sx</span></div>
+    <span class="cm-sep">·</span>
+    <div class="cm-item"><span class="cm-lt">ų</span><span class="cm-arr">→</span><span class="cm-lat">uq</span></div>
+    <span class="cm-sep">·</span>
+    <div class="cm-item"><span class="cm-lt">ū</span><span class="cm-arr">→</span><span class="cm-lat">ux</span></div>
+    <span class="cm-sep">·</span>
+    <div class="cm-item"><span class="cm-lt">ž</span><span class="cm-arr">→</span><span class="cm-lat">zx</span></div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab active" onclick="setMode('translit')">Transliterator</button>
+    <button class="tab" onclick="setMode('keyboard')">Virtual keyboard</button>
+  </div>
+
+  <div id="pane-translit">
+    <div class="direction-bar">
+      <button class="dir-btn sel" id="btn-lt2lat" onclick="setDir('lt2lat')">Lithuanian → Latin</button>
+      <button class="dir-btn" id="btn-lat2lt" onclick="setDir('lat2lt')">Latin → Lithuanian</button>
+      <button class="swap-btn" title="Swap texts" onclick="swapTexts()">⇄</button>
+    </div>
+    <div class="editors">
+      <div class="editor-box">
+        <div class="editor-label" id="label-src">Lithuanian</div>
+        <textarea id="src" placeholder="Type or paste Lithuanian text here…" oninput="convert()"></textarea>
+      </div>
+      <div class="editor-box">
+        <div class="editor-label" id="label-dst">Latin</div>
+        <textarea id="dst" readonly placeholder="Result appears here…"></textarea>
+      </div>
+    </div>
+    <div class="btn-row">
+      <button class="btn primary" onclick="copyResult()">Copy result</button>
+      <button class="btn" onclick="clearAll()">Clear</button>
+      <button class="btn" onclick="sampleText()">Sample text</button>
+    </div>
+    <div class="copy-notice" id="copy-notice">Copied to clipboard ✓</div>
+  </div>
+
+  <div id="pane-keyboard" style="display:none">
+    <div class="kbd-label">Click to insert characters into the transliterator</div>
+    <div class="kbd-rows">
+      <div class="kbd-row">
+        <div class="key" onclick="ins('a')">a</div>
+        <div class="key" onclick="ins('ą')">ą<div class="latin">aq</div></div>
+        <div class="key" onclick="ins('b')">b</div>
+        <div class="key" onclick="ins('c')">c</div>
+        <div class="key" onclick="ins('č')">č<div class="latin">cx</div></div>
+        <div class="key" onclick="ins('d')">d</div>
+        <div class="key" onclick="ins('e')">e</div>
+        <div class="key" onclick="ins('ę')">ę<div class="latin">eq</div></div>
+        <div class="key" onclick="ins('ė')">ė<div class="latin">ex</div></div>
+        <div class="key" onclick="ins('f')">f</div>
+      </div>
+      <div class="kbd-row">
+        <div class="key" onclick="ins('g')">g</div>
+        <div class="key" onclick="ins('h')">h</div>
+        <div class="key" onclick="ins('i')">i</div>
+        <div class="key" onclick="ins('į')">į<div class="latin">iq</div></div>
+        <div class="key" onclick="ins('y')">y</div>
+        <div class="key" onclick="ins('j')">j</div>
+        <div class="key" onclick="ins('k')">k</div>
+        <div class="key" onclick="ins('l')">l</div>
+        <div class="key" onclick="ins('m')">m</div>
+        <div class="key" onclick="ins('n')">n</div>
+      </div>
+      <div class="kbd-row">
+        <div class="key" onclick="ins('o')">o</div>
+        <div class="key" onclick="ins('p')">p</div>
+        <div class="key" onclick="ins('r')">r</div>
+        <div class="key" onclick="ins('s')">s</div>
+        <div class="key" onclick="ins('š')">š<div class="latin">sx</div></div>
+        <div class="key" onclick="ins('t')">t</div>
+        <div class="key" onclick="ins('u')">u</div>
+        <div class="key" onclick="ins('ų')">ų<div class="latin">uq</div></div>
+        <div class="key" onclick="ins('ū')">ū<div class="latin">ux</div></div>
+        <div class="key" onclick="ins('v')">v</div>
+      </div>
+      <div class="kbd-row">
+        <div class="key" onclick="ins('z')">z</div>
+        <div class="key" onclick="ins('ž')">ž<div class="latin">zx</div></div>
+        <div class="key special" onclick="ins(' ')">space</div>
+        <div class="key special" onclick="delLast()">⌫ del</div>
+        <div class="key special" onclick="ins('\n')">↵ enter</div>
+      </div>
+    </div>
+    <p class="notice">Characters are inserted into the source textarea in the Transliterator tab.</p>
+  </div>
+
+  <footer>
+    Lietuviškas translitas · ą→aq · č→cx · ę→eq · ė→ex · į→iq · š→sx · ų→uq · ū→ux · ž→zx
+  </footer>
+
+</div>
+<script>
+const LT_TO_LAT = [
+  ['Ą','Aq'],['Č','Cx'],['Ę','Eq'],['Ė','Ex'],['Į','Iq'],['Š','Sx'],['Ų','Uq'],['Ū','Ux'],['Ž','Zx'],
+  ['ą','aq'],['č','cx'],['ę','eq'],['ė','ex'],['į','iq'],['š','sx'],['ų','uq'],['ū','ux'],['ž','zx']
+];
+const LAT_TO_LT = [
+  ['Aq','Ą'],['Cx','Č'],['Eq','Ę'],['Ex','Ė'],['Iq','Į'],['Sx','Š'],['Uq','Ų'],['Ux','Ū'],['Zx','Ž'],
+  ['aq','ą'],['cx','č'],['eq','ę'],['ex','ė'],['iq','į'],['sx','š'],['uq','ų'],['ux','ū'],['zx','ž']
+];
+
+let direction = 'lt2lat';
+
+function setMode(m) {
+  ['translit','keyboard'].forEach((p, i) => {
+    document.getElementById('pane-' + p).style.display = p === m ? '' : 'none';
+    document.querySelectorAll('.tab')[i].classList.toggle('active', p === m);
+  });
+}
+
+function setDir(d) {
+  direction = d;
+  document.getElementById('btn-lt2lat').classList.toggle('sel', d === 'lt2lat');
+  document.getElementById('btn-lat2lt').classList.toggle('sel', d === 'lat2lt');
+  document.getElementById('label-src').textContent = d === 'lt2lat' ? 'Lithuanian' : 'Latin';
+  document.getElementById('label-dst').textContent = d === 'lt2lat' ? 'Latin' : 'Lithuanian';
+  document.getElementById('src').placeholder = d === 'lt2lat'
+    ? 'Type or paste Lithuanian text here…'
+    : 'Type Latin text here (aq cx eq ex iq sx uq ux zx)…';
+  convert();
+}
+
+function applyMap(text, map) {
+  map.forEach(([a, b]) => { text = text.split(a).join(b); });
+  return text;
+}
+
+function convert() {
+  const src = document.getElementById('src').value;
+  document.getElementById('dst').value = applyMap(src, direction === 'lt2lat' ? LT_TO_LAT : LAT_TO_LT);
+}
+
+function swapTexts() {
+  const d = document.getElementById('dst').value;
+  setDir(direction === 'lt2lat' ? 'lat2lt' : 'lt2lat');
+  document.getElementById('src').value = d;
+  convert();
+}
+
+function clearAll() {
+  document.getElementById('src').value = '';
+  document.getElementById('dst').value = '';
+}
+
+function sampleText() {
+  const samples = {
+    lt2lat: 'Lietuva – šiaurės rytų Europoje esanti valstybė. Jos sostinė yra Vilnius, kuriame gyvena per pusę milijono žmonių. Lietuvių kalba – baltų kalbų šeimos narė.',
+    lat2lt: 'Lietuva – sxiaurex rytuq Europoje esanti valstybex. Jos sostinex yra Vilnius, kuriame gyvena per puseq milijono zxmoniuq.'
+  };
+  document.getElementById('src').value = samples[direction];
+  convert();
+}
+
+function copyResult() {
+  const v = document.getElementById('dst').value;
+  if (!v) return;
+  navigator.clipboard.writeText(v).then(() => {
+    const n = document.getElementById('copy-notice');
+    n.style.display = 'block';
+    setTimeout(() => n.style.display = 'none', 2000);
+  });
+}
+
+function ins(ch) {
+  const ta = document.getElementById('src');
+  const s = ta.selectionStart, e = ta.selectionEnd;
+  ta.value = ta.value.slice(0, s) + ch + ta.value.slice(e);
+  ta.selectionStart = ta.selectionEnd = s + ch.length;
+  ta.focus();
+  convert();
+}
+
+function delLast() {
+  const ta = document.getElementById('src');
+  const s = ta.selectionStart;
+  if (s > 0) {
+    ta.value = ta.value.slice(0, s - 1) + ta.value.slice(s);
+    ta.selectionStart = ta.selectionEnd = s - 1;
+  }
+  ta.focus();
+  convert();
+}
+</script>
+</body>
+</html>
